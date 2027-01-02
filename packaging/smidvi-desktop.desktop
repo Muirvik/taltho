@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Smidvi
+Comment=Your own AI agents
+Exec=smidvi-desktop
+Icon=smidvi-desktop
+Terminal=false
+Categories=Network;Office;

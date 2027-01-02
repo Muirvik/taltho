@@ -1,0 +1,17 @@
+# Settings for `smidvi boxes` only. It talks to Docker and knows no web or data.
+listen = "127.0.0.1:1"
+data = "/data"
+web = "/srv/web"
+zone = "Europe/Amsterdam"
+trusted_proxy = "127.0.0.1"
+
+[boxes]
+image = "smidvi-box:0.11.1"
+name_prefix = "smidvi-box"
+memory_mb = 1024
+cpus = 2.0
+pids = 256
+disk_mb = 1024
+guard_ms = 2000
+tools_volume = "smidvi-shielded-tools"
+socket = "/boxes/boxes.sock"

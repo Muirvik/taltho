@@ -1,0 +1,33 @@
+# Your own web address with a certificate that renews itself. Use with compose.net.yml.
+# SMIDVI_DOMAIN must point to this computer, and ports 80 and 443 must be reachable.
+services:
+  https:
+    image: caddy:2-alpine
+    depends_on:
+      - smidvi
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SMIDVI_DOMAIN: ${SMIDVI_DOMAIN:?Set SMIDVI_DOMAIN}
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
+    volumes:
+      - https:/data
+    configs:
+      - source: https-config
+        target: /etc/caddy/Caddyfile
+    networks:
+      default:
+        ipv4_address: ${SMIDVI_NET}.2
+    restart: unless-stopped
+volumes:
+  https:
+    name: ${SMIDVI_PROJECT}-https
+configs:
+  https-config:
+    content: |
+      ${SMIDVI_DOMAIN} {
+        ${SMIDVI_TLS:-}
+        encode gzip
+        reverse_proxy smidvi:8790
+      }

@@ -1,0 +1,7 @@
+Smidvi uses TinyASR from https://github.com/dkaraush/tinyasr
+revision 82df8aaa266baacd80f54f80459028dd24e55b31, Apache License 2.0.
+Telegram Messenger model card: https://huggingface.co/TelegramMessenger/TinyASR
+Unmodified web/tinyasr.wasm and models/*.gz (gzip files renamed to *.pack).
+The included Silero voice activity model is from https://github.com/snakers4/silero-vad (MIT).
+Training data attribution: https://huggingface.co/datasets/espnet/yodas3
+See TinyASR-LICENSE.txt and Silero-LICENSE.txt.

@@ -1,0 +1,24 @@
+# The same web address and certificate for a Smidvi that runs directly on this computer.
+name: ${SMIDVI_PROJECT:-smidvi-https}
+services:
+  https:
+    image: caddy:2-alpine
+    network_mode: host
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
+    volumes:
+      - https:/data
+    configs:
+      - source: https-config
+        target: /etc/caddy/Caddyfile
+    restart: unless-stopped
+volumes:
+  https:
+    name: ${SMIDVI_PROJECT:-smidvi-https}-https
+configs:
+  https-config:
+    content: |
+      ${SMIDVI_DOMAIN:?Set SMIDVI_DOMAIN} {
+        ${SMIDVI_TLS:-}
+        encode gzip
+        reverse_proxy 127.0.0.1:${SMIDVI_PORT:?Set SMIDVI_PORT}
+      }

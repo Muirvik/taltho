@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smidvi</title>
+<meta name="description" content="Your own AI agents on your own server.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#dbe3e2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#091113" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Smidvi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{color-scheme:light dark;--boot-bg:#0a1214;--boot-ink:#f3ecde;--boot-soft:#c3cbc6;--boot-bad:#f2857b;--boot-brand:#e39d5c;--boot-shadow:#0a121499}
+[data-theme=dark]{color-scheme:dark}[data-theme=light]{color-scheme:light}
+html{margin:0;background:var(--boot-bg);color:var(--boot-ink)}
+body{margin:0}
+html:has(.boot:not([hidden],.out)){overflow:hidden;background:var(--boot-bg)}
+.boot{position:fixed;inset:0;z-index:20;overflow:hidden;display:grid;place-items:center;padding:1.5rem;background:var(--boot-bg);color:var(--boot-ink);font:400 .9375rem/1.5 Inter,system-ui,sans-serif;transition:opacity .2s ease-out;isolation:isolate}
+.boot[hidden],.boot-error[hidden],.boot-status[hidden]{display:none!important}
+.boot.out{opacity:0;pointer-events:none}
+.boot-stage{display:grid;justify-items:center;gap:clamp(.5rem,1.8vh,1.125rem);text-align:center;max-width:22rem;z-index:2}
+.boot-mark{width:clamp(4.5rem,15vmin,9rem);color:var(--brand,var(--boot-brand));display:block}
+.boot-lines{display:grid;justify-items:center;gap:.45rem}
+.boot-name{margin:0;line-height:0}.boot-word{display:block;width:clamp(11rem,38vmin,21rem);height:auto;overflow:hidden}.boot-name span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.boot-status{margin:0;font-size:.875rem;color:var(--boot-soft);opacity:0;transition:opacity .2s}
+.boot[data-slow="1"] .boot-status,[data-boot=still] .boot-status{opacity:1}
+.forge{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.boot.show .boot-stage{transform:translateY(-16vh)}
+@media (max-height:400px){.boot.show .boot-stage{transform:translateY(-8vh)}.boot-mark{width:3.25rem}.boot-word{width:10rem}}
+.forge .hammer{transform-origin:256px 103px}.forge .flames{transform-origin:0 214px}
+.boot.show .boot-status{background:var(--boot-bg);padding:.25rem .75rem;border-radius:.5rem}
+.boot-error{display:grid;justify-items:center;gap:.75rem;margin-top:.25rem}
+.boot-error p{margin:0;font-size:.9375rem;color:var(--boot-bad);text-wrap:pretty}
+.boot-error button{min-height:2.5rem;padding:.5rem 1.125rem;border-radius:.5rem;border:0;background:var(--brand,var(--boot-brand));color:var(--boot-bg);font:600 .9rem/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.boot-error button:focus-visible{outline:2px solid var(--boot-ink);outline-offset:3px}
+.boot[data-state=error]{overflow-y:auto}
+@media (prefers-reduced-motion:reduce){.boot,.boot *{animation:none!important;transition:none!important}}
+</style>
+<script src="/assets/HASH/brand.js"></script>
+<script src="/assets/HASH/theme.js"></script>
+<script src="/assets/HASH/locales.js"></script>
+<script src="/assets/HASH/push.js"></script>
+<link rel="stylesheet" href="/assets/HASH/style.css">
+<link rel="stylesheet" href="/assets/HASH/settings/settings.css">
+<link rel="preload" href="/assets/HASH/smidvi_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+<link rel="modulepreload" href="/assets/HASH/smidvi.js">
+<link rel="preload" href="/assets/HASH/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/HASH/fonts/FamiljenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="/assets/HASH/start.js"></script>
+</head>
+<body>
+<div id="boot" class="boot" role="status" aria-live="polite">
+  <div class="boot-stage">
+    <svg class="boot-mark" viewBox="0 -1 66 66" aria-hidden="true">
+        <path fill="#f3ecde" d="M13.5 3H24L39.5 20 55 3H65.5L44.5 26H34.5ZM39.5 0L44 6.5 39.5 13 35 6.5Z"/>
+        <path fill="currentColor" d="M1 32H17V29H62V36.5C53 37 45.5 40 44.5 46.5C45 51 48 53 54 54V61H16V54C22 53 25.5 51 26 46.5C24 41 9 41.5 1 32Z"/>
+      </svg>
+    <div class="boot-lines">
+      <p id="boot-name" class="boot-name"><span></span><svg class="boot-word" viewBox="0 0 409 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="17" stroke-miterlimit="10"><path transform="translate(0)" d="M52 25L31 9 10 27L50 72 29 91 5 74"/><path transform="translate(79)" d="M8.5 105V6L42 55L75.5 6V105"/><path transform="translate(189)" d="M8.5-5V105"/><path transform="translate(231)" d="M8.5-5V105M8 3L54 32V68L8 97"/><path transform="translate(306)" d="M4-9L35 87 66-9"/><path transform="translate(392)" d="M8.5-5V105"/></g></svg></p>
+      <p id="boot-status" class="boot-status"></p>
+      <div id="boot-error" class="boot-error" role="alert" hidden>
+        <p id="boot-error-text"></p>
+        <button id="boot-retry" type="button"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="app"></div>
+<div id="broken" hidden><p>Smidvi liep vast. Je berichten zijn bewaard. / Smidvi got stuck. Your messages are safe.</p><button type="button">Laad opnieuw / Reload</button></div>
+<noscript>Smidvi heeft JavaScript nodig. / Smidvi needs JavaScript.</noscript>
+<script src="/assets/HASH/awaken.js"></script>
+<script src="/assets/HASH/boot.js"></script>
+</body>
+</html>

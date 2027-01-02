@@ -1,0 +1,56 @@
+name: Smidvi
+options:
+  bundleIdPrefix: com.smidvi
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.11.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+targets:
+  Smidvi:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Smidvi
+        excludes: [TinyASR]
+      - path: Smidvi/TinyASR
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.smidvi.ios
+        PRODUCT_NAME: Smidvi
+        INFOPLIST_FILE: Smidvi/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+  SmidviTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: SmidviTests
+    dependencies:
+      - target: Smidvi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.smidvi.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Smidvi.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Smidvi"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Smidvi:
+    build:
+      targets:
+        Smidvi: all
+        SmidviTests: [test]
+    test:
+      targets:
+        - SmidviTests

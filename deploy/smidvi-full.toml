@@ -1,0 +1,48 @@
+# Web server with full rights. It gets no Docker socket and needs no boxes service.
+listen = "0.0.0.0:8790"
+data = "/data"
+web = "/srv/web"
+zone = "Europe/Amsterdam"
+trusted_proxy = "127.0.0.1"
+max_upload_mb = 64
+
+[rights]
+mode = "full"
+container = true
+
+[work]
+most = 12
+idle_minutes = 10
+silent_minutes = 30
+hops = 6
+
+[push]
+public_url = "" # the https address of this Smidvi, needed for phone notifications
+
+[[brain]]
+id = "claude"
+name = "Claude"
+command = "claude-agent-acp"
+
+[[brain]]
+id = "codex"
+name = "Codex"
+command = "codex-acp"
+
+[[brain]]
+id = "antigravity"
+name = "Antigravity"
+command = "antigravity"
+args = ["acp"]
+
+[[brain]]
+id = "opencode"
+name = "OpenCode"
+command = "opencode"
+args = ["acp"]
+
+[[brain]]
+id = "qwen"
+name = "Qwen"
+command = "qwen"
+args = ["--acp"]

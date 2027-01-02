@@ -1,0 +1,47 @@
+# Builds the Smidvi desktop app and local server package from the source folder smidvi.
+pkgname=smidvi-desktop
+pkgver=0.11.1
+pkgrel=1
+pkgdesc="Smidvi desktop app and local web server with AI agents"
+arch=('x86_64')
+url="https://github.com/Muirvik/smidvi"
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'libsoup3' 'openssl' 'librsvg' 'libayatana-appindicator' 'glib2' 'pango' 'cairo' 'gdk-pixbuf2' 'xdg-utils' 'openssh' 'gst-plugins-good' 'gst-plugin-pipewire')
+makedepends=('cargo' 'rust' 'pkgconf' 'base-devel')
+source=()
+options=('!strip' '!lto')
+
+build() {
+  cd "$startdir/smidvi"
+  if [ ! -f web/dist/index.html ]; then
+    echo "ERROR: web/dist/index.html ontbreekt." >&2
+    echo "Draai eerst in de bronmap: web/build.sh." >&2
+    echo "Dat bouwt de web-app met wasm32-unknown-unknown, wasm-bindgen-cli 0.2.131 en binaryen (wasm-opt)." >&2
+    return 1
+  fi
+  if [ -n "$(find locales/lookup.rs locales/catalog.json shared/src web/src web/static ios/Smidvi/TinyASR -newer web/dist/index.html -print -quit 2>/dev/null)" ]; then
+    echo "ERROR: web/dist is ouder dan de web-broncode." >&2
+    echo "Draai eerst web/build.sh en bouw daarna opnieuw." >&2
+    return 1
+  fi
+  sh packaging/check-speech.sh || return 1
+  export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$HOME=/home/build --remap-path-prefix=$startdir/smidvi=/src --remap-path-prefix=$srcdir=/build"
+  cargo build --release --locked -p smidvi --target-dir "$srcdir/smidvi-target"
+  cd desktop
+  cargo build --release --locked --manifest-path Cargo.toml --target-dir "$srcdir/smidvi-target"
+}
+
+package() {
+  install -Dm755 "$srcdir/smidvi-target/release/smidvi" "$pkgdir/usr/bin/smidvi"
+  install -Dm755 "$srcdir/smidvi-target/release/smidvi-desktop" "$pkgdir/usr/bin/smidvi-desktop"
+  mkdir -p "$pkgdir/usr/share/smidvi"
+  cp -r "$startdir/smidvi/web/dist" "$pkgdir/usr/share/smidvi/web"
+  chmod -R a+rX "$pkgdir/usr/share/smidvi/web"
+  install -Dm644 "$startdir/smidvi/packaging/smidvi-desktop.desktop" "$pkgdir/usr/share/applications/smidvi-desktop.desktop"
+  install -Dm644 "$startdir/smidvi/desktop/icons/icon.png" "$pkgdir/usr/share/icons/hicolor/192x192/apps/smidvi-desktop.png"
+  mkdir -p "$pkgdir/usr/share/smidvi/deploy"
+  for f in Dockerfile box.Dockerfile qwen-token-plan.json boxes.toml smidvi-shielded.toml smidvi-full.toml; do
+    install -Dm644 "$startdir/smidvi/deploy/$f" "$pkgdir/usr/share/smidvi/deploy/$f"
+  done
+  install -Dm644 "$startdir/smidvi/smidvi.toml" "$pkgdir/usr/share/smidvi/deploy/smidvi.toml"
+}

@@ -1,0 +1,70 @@
+# Full-rights setup inside Docker: no Docker socket and no boxes service.
+# Full rights only reach this container and its data volume, not the host computer.
+# For local files and programs on your computer, run Smidvi directly or use the desktop app.
+# Variables: SMIDVI_TAG (same version for all images), SMIDVI_PROJECT, SMIDVI_PORT, SMIDVI_PUBLIC_URL (for phone notifications).
+name: ${SMIDVI_PROJECT:-smidvi-full}
+services:
+  smidvi:
+    image: smidvi:${SMIDVI_TAG:-0.11.1}
+    user: "1000:1000"
+    ports:
+      - "${SMIDVI_BIND:-127.0.0.1}:${SMIDVI_PORT:-8790}:8790"
+    volumes:
+      - data:/data
+    configs:
+      - source: smidvi-config
+        target: /etc/smidvi/smidvi.toml
+    restart: unless-stopped
+volumes:
+  data:
+    name: ${SMIDVI_PROJECT:-smidvi-full}-data
+configs:
+  smidvi-config:
+    content: |
+      listen = "0.0.0.0:8790"
+      data = "/data"
+      web = "/srv/web"
+      zone = "${SMIDVI_ZONE:-Europe/Amsterdam}"
+      trusted_proxy = "${SMIDVI_PROXY:-127.0.0.1}"
+      max_upload_mb = 64
+
+      [rights]
+      mode = "full"
+      container = true
+
+      [work]
+      most = 12
+      idle_minutes = 10
+      silent_minutes = 30
+      hops = 6
+
+      [push]
+      public_url = "${SMIDVI_PUBLIC_URL:-}"
+
+      [[brain]]
+      id = "claude"
+      name = "Claude"
+      command = "claude-agent-acp"
+
+      [[brain]]
+      id = "codex"
+      name = "Codex"
+      command = "codex-acp"
+
+      [[brain]]
+      id = "antigravity"
+      name = "Antigravity"
+      command = "antigravity"
+      args = ["acp"]
+
+      [[brain]]
+      id = "opencode"
+      name = "OpenCode"
+      command = "opencode"
+      args = ["acp"]
+
+      [[brain]]
+      id = "qwen"
+      name = "Qwen"
+      command = "qwen"
+      args = ["--acp"]

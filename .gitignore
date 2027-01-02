@@ -1,0 +1,10 @@
+target/
+node_modules/
+web/dist/
+.test/
+*.pkg.tar.zst
+ios/.build/
+ios/.build-ios/
+ios/.build-device/
+ios/Smidvi.xcodeproj/
+ios/Smidvi/Assets.xcassets/

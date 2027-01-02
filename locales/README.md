@@ -1,0 +1,15 @@
+# Smidvi interface translations
+
+Every change to interface text includes English, Dutch, German, French and Spanish. The application uses local resources. It never sends strings to a translation service.
+
+1. Use the existing paired call in the UI. The first argument is Dutch and the second is English. Use `t("Opslaan", "Save")` in Rust, `t('Opslaan','Save')` in settings and `l.t("Opslaan", "Save")` in Swift. The English text is the exact dictionary key. For different meanings, choose unambiguous source labels.
+2. Add the English key to `locales/catalog.json` with three strings in German, French and Spanish order. Preserve whitespace around fragments, command spelling, product names, keyboard shortcuts, placeholders and filenames. Use numbered placeholders for Swift, e.g. `l.t("Elke {0} minuten", "Every {0} minutes", "\(minutes)")`. Keep user content out of the translation lookup.
+3. Run `python3 locales/check.py --write` from the repository root. Include the generated JS dictionaries for web and desktop and the iOS JSON resource together with the catalog. Rust embeds the catalog at build time. Rebuild all clients after a change. The server and clients should be updated together because older clients only know `system`, `en` and `nl`.
+4. Run `python3 locales/check.py`, `python3 test/check_locales.py`, the Rust tests and both Apple simulator suites. The release script refuses missing or duplicate entries, altered placeholders and protected terms, lost spacing around fragments and stale generated assets. The checker also flags common literal labels in Swift, Rust markup and settings controls. Only allowlist text that should stay unchanged, such as a product name or an example address. This checks calls the extractor recognizes. It cannot certify linguistic accuracy or detect every hardcoded label. Add extraction for new table formats.
+5. On a private test machine, set `CHROME` to the Chromium executable. Run `node test/languages.mjs web/dist output-folder target/release/smidvi` with Node 26. This uses a temporary server and a simulated desktop bridge. Check mobile and desktop widths in both themes. Reopen after saving and test the system preference. Keep private user data out of screenshots.
+
+## Platform-specific work
+
+The server translates notification titles and approval responses when the event is delivered. Keep the underlying user text unchanged. The standalone Linux installer uses five arguments per message in Dutch, English, German, French and Spanish order. It must also work before the main package is downloaded. Do not translate flags or shell commands. Run `bash test/fresh-wizard.sh`, `bash test/installer.sh` and `bash test/erase-wizard.sh` against their test fixtures.
+
+Keep the Windows installer strings in `packaging/windows/installer.nsi`. Apple permission dialogs use system language resources in `ios/Smidvi/*.lproj/InfoPlist.strings`. Check these independently of the in-app menu. External software, OS dialogs and model responses may use their own language.

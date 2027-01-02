@@ -1,0 +1,6 @@
+{
+  "identifier": "local-window",
+  "description": "The Smidvi desktop window; remote pages get no Tauri command access.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

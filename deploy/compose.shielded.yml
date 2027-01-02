@@ -1,0 +1,130 @@
+# Shielded setup: only boxes gets the Docker socket; the web server never does.
+# Variables: SMIDVI_TAG (version of all three images), SMIDVI_PROJECT (names and
+# volumes), SMIDVI_PUBLIC_URL (https address, for phone notifications), SMIDVI_PORT, SMIDVI_BIND, SMIDVI_PROXY, DOCKER_GID. deploy/install.sh finds the socket group.
+name: ${SMIDVI_PROJECT:-smidvi-shielded}
+services:
+  boxes:
+    build:
+      context: .
+      dockerfile: boxes.Dockerfile
+      args:
+        BASE: smidvi:${SMIDVI_TAG:-0.11.1}
+    image: smidvi-boxes:${SMIDVI_TAG:-0.11.1}
+    user: "1000:1000"
+    group_add:
+      - "${DOCKER_GID:?Set DOCKER_GID to the group of /var/run/docker.sock or run deploy/install.sh}"
+    environment:
+      SMIDVI_TOOLS_VOLUME: ${SMIDVI_PROJECT:-smidvi-shielded}-tools
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - boxes:/boxes
+    configs:
+      - source: boxes-config
+        target: /etc/smidvi/boxes.toml
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+  smidvi:
+    image: smidvi:${SMIDVI_TAG:-0.11.1}
+    user: "1000:1000"
+    depends_on:
+      - boxes
+    ports:
+      - "${SMIDVI_BIND:-127.0.0.1}:${SMIDVI_PORT:-8790}:8790"
+    environment:
+      # Address of the reverse proxy; empty keeps trusted_proxy from the config.
+      SMIDVI_PROXY: ${SMIDVI_PROXY:-}
+    volumes:
+      - data:/data
+      - tools:/data/run
+      - boxes:/boxes
+    configs:
+      - source: smidvi-config
+        target: /etc/smidvi/smidvi.toml
+    restart: unless-stopped
+volumes:
+  data:
+    name: ${SMIDVI_PROJECT:-smidvi-shielded}-data
+  tools:
+    name: ${SMIDVI_PROJECT:-smidvi-shielded}-tools
+  boxes:
+    name: ${SMIDVI_PROJECT:-smidvi-shielded}-boxes
+configs:
+  smidvi-config:
+    content: |
+      listen = "0.0.0.0:8790"
+      data = "/data"
+      web = "/srv/web"
+      zone = "${SMIDVI_ZONE:-Europe/Amsterdam}"
+      trusted_proxy = "127.0.0.1"
+      max_upload_mb = 64
+
+      [rights]
+      mode = "shielded"
+      container = true
+
+      [boxes]
+      image = "smidvi-box:${SMIDVI_TAG:-0.11.1}"
+      name_prefix = "${SMIDVI_PROJECT:-smidvi-shielded}-box"
+      memory_mb = 1024
+      cpus = 2.0
+      pids = 256
+      disk_mb = 1024
+      guard_ms = 2000
+      tools_volume = "${SMIDVI_PROJECT:-smidvi-shielded}-tools"
+      socket = "/boxes/boxes.sock"
+
+      [work]
+      most = 12
+      idle_minutes = 10
+      silent_minutes = 30
+      hops = 6
+
+      [push]
+      public_url = "${SMIDVI_PUBLIC_URL:-}"
+
+      [[brain]]
+      id = "claude"
+      name = "Claude"
+      command = "claude-agent-acp"
+
+      [[brain]]
+      id = "codex"
+      name = "Codex"
+      command = "codex-acp"
+
+      [[brain]]
+      id = "antigravity"
+      name = "Antigravity"
+      command = "antigravity"
+      args = ["acp"]
+
+      [[brain]]
+      id = "opencode"
+      name = "OpenCode"
+      command = "opencode"
+      args = ["acp"]
+
+      [[brain]]
+      id = "qwen"
+      name = "Qwen"
+      command = "qwen"
+      args = ["--acp"]
+  boxes-config:
+    content: |
+      listen = "127.0.0.1:1"
+      data = "/data"
+      web = "/srv/web"
+      zone = "${SMIDVI_ZONE:-Europe/Amsterdam}"
+      trusted_proxy = "127.0.0.1"
+
+      [boxes]
+      image = "smidvi-box:${SMIDVI_TAG:-0.11.1}"
+      name_prefix = "${SMIDVI_PROJECT:-smidvi-shielded}-box"
+      memory_mb = 1024
+      cpus = 2.0
+      pids = 256
+      disk_mb = 1024
+      guard_ms = 2000
+      tools_volume = "${SMIDVI_PROJECT:-smidvi-shielded}-tools"
+      socket = "/boxes/boxes.sock"

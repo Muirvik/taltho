@@ -1,0 +1,67 @@
+# Alle instellingen van Smidvi. Een typefout geeft bij de start een duidelijke melding.
+
+listen = "0.0.0.0:8790"
+data = "/data"
+web = "/srv/web"
+zone = "Europe/Amsterdam"
+
+# Alleen dit adres mag vertellen wie de bezoeker is (de proxy ervoor).
+trusted_proxy = "127.0.0.1"
+max_upload_mb = 64
+
+[rights]
+# "shielded" of "full". De eigenaar kiest dit bij de eerste keer en kan het later wijzigen.
+mode = "shielded"
+
+[boxes]
+# Alleen `smidvi boxes` gebruikt dit. De web-server krijgt nooit de Docker-verbinding.
+image = "smidvi-box:0.11.1"
+name_prefix = "smidvi-box"
+memory_mb = 1024
+cpus = 2.0
+pids = 256
+disk_mb = 1024
+guard_ms = 2000
+
+[work]
+# Zoveel AI-programma's tegelijk. Een ongebruikt programma stopt na deze tijd.
+most = 12
+idle_minutes = 10
+# Zonder enig teken van leven stopt een antwoord na zoveel minuten.
+silent_minutes = 30
+# Zo vaak mogen agents elkaar in een kanaal aanspreken zonder dat jij iets zegt.
+hops = 6
+
+# Eén blok per brein. Het programma moet ACP spreken over stdin en stdout.
+# Sleutels horen in het bestand van env_file (regels NAAM=waarde), niet hier.
+
+[push]
+public_url = "" # the https address of this Smidvi, needed for phone notifications
+
+[[brain]]
+id = "claude"
+name = "Claude"
+command = "claude-agent-acp"
+
+[[brain]]
+id = "codex"
+name = "Codex"
+command = "codex-acp"
+
+[[brain]]
+id = "antigravity"
+name = "Antigravity"
+command = "antigravity"
+args = ["acp"]
+
+[[brain]]
+id = "opencode"
+name = "OpenCode"
+command = "opencode"
+args = ["acp"]
+
+[[brain]]
+id = "qwen"
+name = "Qwen"
+command = "qwen"
+args = ["--acp"]

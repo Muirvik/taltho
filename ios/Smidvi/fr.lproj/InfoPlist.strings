@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Scannez un code QR pour associer cet appareil à Smidvi.";
+"NSLocalNetworkUsageDescription" = "Accédez au serveur Smidvi via le réseau local ou WireGuard.";
+"NSMicrophoneUsageDescription" = "Utilisez le micro pour dicter des messages dans Smidvi.";
